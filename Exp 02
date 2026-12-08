@@ -1,0 +1,106 @@
+
+# EXPERIMENT 2: Data Collection and Preparation
+
+# Create survey dataset
+survey <- data.frame(
+  Customer_ID = c(1,2,3,4,5,6,7,8,9,10,11,12,5),
+
+  Age = c(25,34,NA,45,29,52,38,NA,41,23,31,47,29),
+
+  Gender = c("M","F","F","M","F","M",NA,
+             "F","M","F","M","F","F"),
+
+  Purchase_Amount = c(1200,850,NA,2300,640,1800,
+                      950,1500,NA,430,1100,2000,640),
+
+  Rating = c(4,5,3,4,2,5,4,3,4,NA,5,4,2)
+)
+
+cat("Raw Survey Data:\n")
+print(survey)
+
+# Save data to CSV
+write.csv(survey, "survey_raw.csv", row.names = FALSE)
+
+# Read data from CSV
+raw <- read.csv("survey_raw.csv")
+
+cat("\nImported Data:\n")
+print(head(raw))
+
+cat("\nStructure:\n")
+str(raw)
+
+# Count missing values
+cat("\nMissing Values in Each Column:\n")
+print(colSums(is.na(raw)))
+
+# Method 1: Remove missing values
+dropped <- na.omit(raw)
+
+cat("\nRows Before:", nrow(raw))
+cat("\nRows After na.omit():", nrow(dropped), "\n")
+
+# Method 2: Replace missing values
+imputed <- raw
+
+# Replace missing Age with mean
+imputed$Age[is.na(imputed$Age)] <-
+  round(mean(imputed$Age, na.rm = TRUE))
+
+# Replace missing Purchase Amount with median
+imputed$Purchase_Amount[
+  is.na(imputed$Purchase_Amount)
+] <- median(imputed$Purchase_Amount, na.rm = TRUE)
+
+# Replace missing Rating with median
+imputed$Rating[is.na(imputed$Rating)] <-
+  median(imputed$Rating, na.rm = TRUE)
+
+# Replace missing Gender with mode
+imputed$Gender[is.na(imputed$Gender)] <-
+  names(which.max(table(imputed$Gender)))
+
+cat("\nMissing Values After Imputation:\n")
+print(sum(is.na(imputed)))
+
+# Detect and remove duplicates
+cat("\nDuplicate Rows Found:\n")
+print(sum(duplicated(imputed)))
+
+clean <- imputed[!duplicated(imputed), ]
+
+cat("\nRows After Removing Duplicates:\n")
+print(nrow(clean))
+
+# Convert columns into factors
+clean$Gender <- factor(clean$Gender,
+                       levels = c("F", "M"))
+
+clean$Rating <- factor(clean$Rating,
+                       levels = 1:5,
+                       ordered = TRUE)
+
+cat("\nCleaned Data Structure:\n")
+str(clean)
+
+# Save cleaned data
+write.csv(clean, "survey_clean.csv", row.names = FALSE)
+
+cat("\nCleaned data saved to survey_clean.csv\n")
+
+# Display summary
+cat("\nFinal Summary:\n")
+print(summary(clean))
+
+# Data Quality Explanation
+cat("\nImportance of Data Quality:\n")
+cat("1. Accurate data gives reliable results.\n")
+cat("2. Missing values can affect analysis.\n")
+cat("3. Duplicate records can produce incorrect counts.\n")
+cat("4. Wrong data types can cause errors.\n")
+
+cat("\nData Collection Bias:\n")
+cat("Paper surveys may miss online customers.\n")
+cat("Online surveys may miss people without internet access.\n")
+cat("Sensors and databases may also contain errors.\n")
