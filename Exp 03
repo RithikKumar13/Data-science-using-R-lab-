@@ -1,0 +1,112 @@
+
+# EXPERIMENT 3: Exploratory Data Analysis
+
+# Create employee dataset
+emp <- data.frame(
+  Age = c(23,25,27,28,30,32,34,35,38,40,42,45,48,50,55),
+
+  Experience = c(1,2,3,4,6,8,9,10,13,15,17,20,22,25,30),
+
+  Salary = c(28,30,34,36,42,48,50,54,62,68,74,80,86,92,250)
+)
+
+# Display structure
+cat("Employee Data Structure:\n")
+str(emp)
+
+# Summary
+cat("\nSummary of Employee Data:\n")
+summary(emp)
+
+# Mean, Median and Mode
+get_mode <- function(x) {
+  as.numeric(names(which.max(table(x))))
+}
+
+cat("\nMean Salary:", mean(emp$Salary), "\n")
+
+cat("Median Salary:", median(emp$Salary), "\n")
+
+cat("Mode Salary:", get_mode(emp$Salary), "\n")
+
+# Measures of Dispersion
+cat("\nRange of Salary:\n")
+print(range(emp$Salary))
+
+cat("\nVariance of Salary:\n")
+print(var(emp$Salary))
+
+cat("\nStandard Deviation:\n")
+print(sd(emp$Salary))
+
+# Quartiles
+cat("\nQuartiles:\n")
+q <- quantile(emp$Salary)
+print(q)
+
+# Interquartile Range
+cat("\nInterquartile Range:\n")
+print(IQR(emp$Salary))
+
+# Outlier Detection using 1.5 x IQR
+lower <- q[2] - 1.5 * IQR(emp$Salary)
+upper <- q[4] + 1.5 * IQR(emp$Salary)
+
+cat("\nLower Fence:", lower, "\n")
+cat("Upper Fence:", upper, "\n")
+
+outliers <- emp$Salary[
+  emp$Salary < lower | emp$Salary > upper
+]
+
+cat("Outliers:\n")
+print(outliers)
+
+# Confirm outliers using boxplot.stats()
+cat("\nOutliers using boxplot.stats():\n")
+print(boxplot.stats(emp$Salary)$out)
+
+# Correlation between Experience and Salary
+cat("\nCorrelation between Experience and Salary:\n")
+print(round(cor(emp$Experience, emp$Salary), 3))
+
+# Correlation Matrix
+cat("\nCorrelation Matrix:\n")
+print(round(cor(emp), 3))
+
+# Skewness Analysis
+cat("\nSkewness Analysis:\n")
+
+if (mean(emp$Salary) > median(emp$Salary)) {
+  cat("Salary distribution is Right (Positive) Skewed.\n")
+} else if (mean(emp$Salary) < median(emp$Salary)) {
+  cat("Salary distribution is Left (Negative) Skewed.\n")
+} else {
+  cat("Salary distribution is approximately symmetric.\n")
+}
+
+# Key Findings
+cat("\nKey Findings:\n")
+cat("1. Mean salary is greater than median salary.\n")
+cat("2. Salary 250 is an outlier.\n")
+cat("3. Experience and salary have a positive correlation.\n")
+cat("4. Salary distribution is positively skewed.\n")
+
+# Boxplot
+boxplot(emp$Salary,
+        main = "Boxplot of Employee Salary",
+        xlab = "Employees",
+        ylab = "Salary (Thousands)",
+        col = "skyblue")
+
+# Scatter Plot
+plot(emp$Experience, emp$Salary,
+     main = "Experience vs Salary",
+     xlab = "Experience (Years)",
+     ylab = "Salary (Thousands)",
+     col = "blue",
+     pch = 19)
+
+abline(lm(Salary ~ Experience, data = emp),
+       col = "red",
+       lwd = 2)
